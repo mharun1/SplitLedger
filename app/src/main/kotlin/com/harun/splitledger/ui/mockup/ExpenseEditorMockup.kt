@@ -1,5 +1,6 @@
 package com.harun.splitledger.ui.mockup
 
+import com.harun.splitledger.ui.theme.SplitLedgerTheme
 import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
@@ -52,12 +53,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.harun.splitledger.ui.theme.SplitLedgerTheme
 import com.harun.splitledger.ui.theme.tabular
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExpenseEditorMockupScreen(
+    modifier: Modifier = Modifier,
     state: MockExpenseEditorState,
     onCloseClick: () -> Unit = {},
     onCurrencyClick: () -> Unit = {},
@@ -68,7 +69,6 @@ fun ExpenseEditorMockupScreen(
     onSplitModeSelected: (MockSplitMode) -> Unit = {},
     onParticipantToggled: (String) -> Unit = {},
     onSaveClick: () -> Unit = {},
-    modifier: Modifier = Modifier,
 ) {
     val semantic = SplitLedgerTheme.semanticColors
 
