@@ -1,5 +1,6 @@
 package com.harun.splitledger.ui.mockup
 
+import com.harun.splitledger.ui.theme.SplitLedgerTheme
 import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -45,19 +46,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.harun.splitledger.ui.theme.SplitLedgerTheme
 import com.harun.splitledger.ui.theme.tabular
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsMockupScreen(
+    modifier: Modifier = Modifier,
     state: MockSettingsState,
     onBackClick: () -> Unit = {},
     onDefaultCurrencyClick: () -> Unit = {},
     onThemeModeSelected: (MockThemeMode) -> Unit = {},
     onSyncNowClick: () -> Unit = {},
     onDemoTripActionClick: () -> Unit = {},
-    modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),

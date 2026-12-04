@@ -1,5 +1,6 @@
 package com.harun.splitledger.ui.mockup
 
+import com.harun.splitledger.ui.theme.SplitLedgerTheme
 import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -42,19 +43,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.harun.splitledger.ui.theme.SplitLedgerTheme
 import com.harun.splitledger.ui.theme.tabular
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TripsHomeMockupScreen(
+    modifier: Modifier = Modifier,
     state: MockTripsHomeState,
     onFilterSelected: (MockTripFilter) -> Unit = {},
     onSyncClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onTripClick: (String) -> Unit = {},
     onCreateTripClick: () -> Unit = {},
-    modifier: Modifier = Modifier,
 ) {
     val semantic = SplitLedgerTheme.semanticColors
 

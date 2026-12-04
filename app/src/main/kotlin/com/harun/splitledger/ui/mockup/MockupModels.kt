@@ -254,11 +254,11 @@ data class MockSettingsState(
 
 @Composable
 fun AvatarInitials(
+    modifier: Modifier = Modifier,
     initials: String,
     colorIndex: Int,
     size: Dp = 32.dp,
     borderColor: Color? = null,
-    modifier: Modifier = Modifier,
 ) {
     val palette = SplitLedgerTheme.semanticColors.avatarColors
     val fill = palette[colorIndex % palette.size]
@@ -287,10 +287,10 @@ fun AvatarInitials(
 
 @Composable
 fun MemberAvatarStack(
+    modifier: Modifier = Modifier,
     members: List<MockMember>,
     borderColor: Color,
     avatarSize: Dp = 28.dp,
-    modifier: Modifier = Modifier,
 ) {
     val visible = members.take(4)
     val overlap = 8.dp
@@ -368,9 +368,9 @@ fun FxSyncPill(
 
 @Composable
 fun RateProvenanceBadge(
+    modifier: Modifier = Modifier,
     provenance: MockRateProvenance,
     customLabel: String? = null,
-    modifier: Modifier = Modifier,
 ) {
     if (provenance == MockRateProvenance.HOME && customLabel == null) return
     val semantic = SplitLedgerTheme.semanticColors

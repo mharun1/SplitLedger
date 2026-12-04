@@ -1,5 +1,6 @@
 package com.harun.splitledger.ui.mockup
 
+import com.harun.splitledger.ui.theme.SplitLedgerTheme
 import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -52,13 +53,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.harun.splitledger.ui.theme.SplitLedgerTheme
 import com.harun.splitledger.ui.theme.tabular
 import kotlin.math.abs
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TripDetailMockupScreen(
+    modifier: Modifier = Modifier,
     state: MockTripDetailState,
     onBackClick: () -> Unit = {},
     onEditTripClick: () -> Unit = {},
@@ -67,7 +68,6 @@ fun TripDetailMockupScreen(
     onAddExpenseClick: () -> Unit = {},
     onMarkPaidClick: (String) -> Unit = {},
     onShareSummaryClick: () -> Unit = {},
-    modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
