@@ -75,10 +75,17 @@ fun AvatarInitials(
 }
 
 private fun String.toInitials(): String {
-    return this.trim()
+    val words = this.trim()
         .split("\\s+".toRegex())
         .filter { it.isNotBlank() }
-        .take(2)
-        .mapNotNull { kata -> kata.firstOrNull()?.uppercaseChar() }
+
+    if (words.isEmpty()) return ""
+
+    if (words.size == 1) {
+        return words.first().take(2).uppercase()
+    }
+
+    return words.take(2)
+        .mapNotNull { it.firstOrNull { ch -> ch.isLetterOrDigit() }?.uppercaseChar() }
         .joinToString("")
 }

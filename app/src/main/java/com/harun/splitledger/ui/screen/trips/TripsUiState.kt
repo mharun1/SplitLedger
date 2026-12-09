@@ -1,11 +1,7 @@
 package com.harun.splitledger.ui.screen.trips
 
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import com.harun.splitledger.domain.model.FxSyncState
 import com.harun.splitledger.domain.model.Participant
-import com.harun.splitledger.ui.theme.SplitLedgerTheme
 
 data class TripCardUiModel(
     val id: String,
