@@ -216,7 +216,7 @@ fun TripEditorContent(
                                     ),
                                 )
                                 Text(
-                                    text = "Balances and settlements settle in ${uiState.homeCurrency}",
+                                    text = "Balances and settlements settle in",
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -231,7 +231,7 @@ fun TripEditorContent(
                                     color = MaterialTheme.colorScheme.primary
                                 )
                                 Text(
-                                    text = currency?.let { "${currency.name}(${currency.symbol})" } ?: uiState.homeCurrency,
+                                    text = currency?.let { "(${currency.symbol})" } ?: uiState.homeCurrency,
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -339,19 +339,13 @@ private fun ParticipantCard(
                 colorIndex = participant.avatarColorIndex,
             )
 
+            Text(
+                text = participant.name,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f)
+            )
+
             if (participantItem.canDelete) {
-                Column {
-                    Text(
-                        text = participant.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Text(
-                        text = "Can't be removed \u2022 used by expense or settlement",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
                 IconButton(onClick = { onDeleteClick(participant.id) }) {
                     Icon(
                         imageVector = Icons.Rounded.DeleteOutline,
@@ -361,11 +355,6 @@ private fun ParticipantCard(
                     )
                 }
             } else {
-                Text(
-                    text = participant.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f)
-                )
                 IconButton(onClick = { onDeleteClick(participant.id) }) {
                     Icon(
                         imageVector = Icons.Rounded.Lock,
