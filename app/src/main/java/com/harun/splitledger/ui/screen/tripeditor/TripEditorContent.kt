@@ -1,4 +1,4 @@
-package com.harun.splitledger.ui.screen.tripseditor
+package com.harun.splitledger.ui.screen.tripeditor
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -9,11 +9,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -22,7 +25,11 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CurrencyExchange
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -48,10 +55,12 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.harun.splitledger.domain.model.CurrencyCatalog
+import com.harun.splitledger.ui.components.AvatarInitials
 import com.harun.splitledger.ui.components.CurrencyPickerSheet
 import com.harun.splitledger.ui.theme.SplitLedgerTheme
 import com.harun.splitledger.ui.theme.tabular
@@ -66,9 +75,14 @@ fun TripEditorContent(
     onSave: () -> Unit,
     onTripNameChange: (String) -> Unit,
     onHomeCurrencySelected: (String) -> Unit,
+    onAddParticipantClick: () -> Unit,
+    onNewParticipantNameChange: (String) -> Unit,
+    onDeleteClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val tripNameState = rememberTextFieldState(uiState.tripName)
+    val newParticipantState = rememberTextFieldState(uiState.newParticipantName)
+
     var showCurrencyPicker by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(tripNameState) {
@@ -79,6 +93,17 @@ fun TripEditorContent(
     LaunchedEffect(uiState.tripName) {
         if (tripNameState.text.toString() != uiState.tripName) {
             tripNameState.setTextAndPlaceCursorAtEnd(uiState.tripName)
+        }
+    }
+
+    LaunchedEffect(newParticipantState) {
+        snapshotFlow { newParticipantState.text.toString() }
+            .collectLatest(onNewParticipantNameChange)
+    }
+
+    LaunchedEffect(uiState.newParticipantName) {
+        if (newParticipantState.text.toString() != uiState.newParticipantName) {
+            newParticipantState.setTextAndPlaceCursorAtEnd(uiState.newParticipantName)
         }
     }
 
@@ -127,7 +152,9 @@ fun TripEditorContent(
                 end = 16.dp,
                 top = innerPadding.calculateTopPadding() + 8.dp,
                 bottom = innerPadding.calculateBottomPadding() + 24.dp
-            )
+            ),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.imePadding()
         ) {
             item(key = "trip_name") {
                 OutlinedTextField(
@@ -145,6 +172,7 @@ fun TripEditorContent(
             }
 
             item(key = "currency_picker") {
+                val currency = CurrencyCatalog.findByCode(uiState.homeCurrency)
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -203,7 +231,7 @@ fun TripEditorContent(
                                     color = MaterialTheme.colorScheme.primary
                                 )
                                 Text(
-                                    text = "${CurrencyCatalog.findByCode(uiState.homeCurrency)?.code}(${CurrencyCatalog.findByCode(uiState.homeCurrency)?.symbol})",
+                                    text = currency?.let { "${currency.name}(${currency.symbol})" } ?: uiState.homeCurrency,
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -236,20 +264,24 @@ fun TripEditorContent(
                         )
                     }
                     Row(
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         OutlinedTextField(
-                            state = tripNameState,
+                            state = newParticipantState,
+                            lineLimits = TextFieldLineLimits.SingleLine,
                             placeholder = { Text("Add participant name") },
                             shape = RoundedCornerShape(12.dp),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                            onKeyboardAction = { onAddParticipantClick() },
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
                                 unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
                             ),
+                            modifier = Modifier.weight(1f)
                         )
                         FilledTonalButton(
-                            onClick = {},
+                            onClick = onAddParticipantClick,
                             enabled = uiState.newParticipantName.isNotBlank(),
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.height(56.dp)
@@ -266,6 +298,13 @@ fun TripEditorContent(
                     }
                 }
             }
+
+            items(items = uiState.participants, key = { it.participant.id }) { participants ->
+                ParticipantCard(
+                    participantItem = participants,
+                    onDeleteClick = onDeleteClick
+                )
+            }
         }
     }
 
@@ -278,11 +317,59 @@ fun TripEditorContent(
     }
 }
 
+@Composable
+private fun ParticipantCard(
+    participantItem: ParticipantItemUi,
+    onDeleteClick: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val participant = participantItem.participant
+    Card(
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background),
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(12.dp)
+        ) {
+            AvatarInitials(
+                name = participant.name,
+                colorIndex = participant.avatarColorIndex,
+            )
+            Text(
+                text = participant.name,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f)
+            )
+
+            if (participantItem.canDelete) {
+                IconButton(onClick = { onDeleteClick(participant.id) }) {
+                    Icon(
+                        imageVector = Icons.Rounded.DeleteOutline,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            } else {
+                IconButton(onClick = { onDeleteClick(participant.id) }) {
+                    Icon(
+                        imageVector = Icons.Rounded.Lock,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+        }
+    }
+}
 @Preview
 @Composable
 private fun Preview() {
-
     SplitLedgerTheme {
-
+        
     }
 }

@@ -1,9 +1,11 @@
-package com.harun.splitledger.ui.screen.tripseditor
+package com.harun.splitledger.ui.screen.tripeditor
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.harun.splitledger.domain.model.Participant
 import com.harun.splitledger.domain.model.Trip
+import com.harun.splitledger.domain.repository.ExpenseRepository
+import com.harun.splitledger.domain.repository.SettlementRepository
 import com.harun.splitledger.domain.repository.TripRepository
 import com.harun.splitledger.domain.repository.UserPreferencesRepository
 import com.harun.splitledger.domain.usecase.DeleteParticipantUseCase
@@ -25,6 +27,8 @@ import java.util.UUID
 class TripEditorViewModel @AssistedInject constructor(
     @Assisted private val tripId: String?,
     private val tripRepository: TripRepository,
+    private val expenseRepository: ExpenseRepository,
+    private val settlementRepository: SettlementRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
     private val deleteParticipantUseCase: DeleteParticipantUseCase
 ): ViewModel() {
@@ -56,13 +60,23 @@ class TripEditorViewModel @AssistedInject constructor(
             } else {
                 val trip = tripRepository.getTripById(tripId)
                 val members = tripRepository.getParticipants(tripId)
+                val participantItems: List<ParticipantItemUi> = members.map { participant ->
+                    val isUsedByExpense = expenseRepository.isParticipantUseByExpense(participant.id)
+                    val isUsedBySettlement = settlementRepository.isParticipantUseBySettlement(participant.id)
+                    ParticipantItemUi(
+                        participant = participant,
+                        isUsedByExpense = isUsedByExpense,
+                        isUsedBySettlement = isUsedBySettlement
+                    )
+                }
+
                 existingTrip = trip
                 persistedParticipantIds.addAll(members.map { it.id })
                 _uiState.value = TripEditorUiState(
                     isEditMode = true,
                     isLoading = false,
                     tripName = trip?.name.orEmpty(),
-                    participants = members,
+                    participants = participantItems,
                     homeCurrency = trip?.homeCurrency ?: "USD"
                 )
             }
@@ -84,7 +98,7 @@ class TripEditorViewModel @AssistedInject constructor(
         val newParticipantName = _uiState.value.newParticipantName.trim()
 
         val isDuplicate = participants.any {
-            it.name.trim().equals(newParticipantName, ignoreCase = true)
+            it.participant.name.trim().equals(newParticipantName, ignoreCase = true)
         }
 
         if (newParticipantName.isBlank()) {
@@ -103,7 +117,11 @@ class TripEditorViewModel @AssistedInject constructor(
 
         _uiState.update { currentState ->
             currentState.copy(
-                participants = currentState.participants + newParticipant,
+                participants = currentState.participants + ParticipantItemUi(
+                    participant = newParticipant,
+                    isUsedByExpense = false,
+                    isUsedBySettlement = false,
+                ),
                 newParticipantName = ""
             )
         }
@@ -112,7 +130,7 @@ class TripEditorViewModel @AssistedInject constructor(
     fun removeParticipant(participantId: String) {
         if (participantId !in persistedParticipantIds) {
             _uiState.update { state ->
-                state.copy(participants = state.participants.filterNot { it.id == participantId })
+                state.copy(participants = state.participants.filterNot { it.participant.id == participantId })
             }
             return
         } else {
@@ -121,11 +139,11 @@ class TripEditorViewModel @AssistedInject constructor(
                     .onSuccess {
                         persistedParticipantIds.remove(participantId)
                         _uiState.update { state ->
-                            state.copy(participants = state.participants.filterNot { it.id  == participantId })
+                            state.copy(participants = state.participants.filterNot { it.participant.id  == participantId })
                         }
                     }
                     .onFailure {
-                        val name = _uiState.value.participants.firstOrNull { it.id == participantId }?.name ?: "Member"
+                        val name = _uiState.value.participants.firstOrNull { it.participant.id == participantId }?.participant?.name ?: "Member"
                         _events.send(
                             TripEditorEvent.ShowSnackbar(
                                 "Cannot remove $name: already used in an expense or settlement."
@@ -156,7 +174,7 @@ class TripEditorViewModel @AssistedInject constructor(
             )
 
             tripRepository.upsertTrip(trip)
-            state.participants.forEach { tripRepository.upsertParticipant(it) }
+            state.participants.forEach { tripRepository.upsertParticipant(it.participant) }
             _events.send(TripEditorEvent.NavigateBack)
         }
     }

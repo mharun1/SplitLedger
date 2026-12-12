@@ -31,7 +31,7 @@ fun OverlapParticipantAvatar(
     Box(modifier = modifier) {
         visible.forEachIndexed { index, participant ->
             AvatarInitials(
-                initials = participant.name.toInitials(),
+                name = participant.name,
                 colorIndex = participant.avatarColorIndex,
                 size = avatarSize,
                 borderColor = borderColor,
@@ -44,7 +44,7 @@ fun OverlapParticipantAvatar(
 @Composable
 fun AvatarInitials(
     modifier: Modifier = Modifier,
-    initials: String,
+    name: String,
     colorIndex: Int,
     size: Dp = 32.dp,
     borderColor: Color? = null,
@@ -65,7 +65,7 @@ fun AvatarInitials(
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = initials,
+            text = name.toInitials(),
             style = MaterialTheme.typography.labelSmall.copy(
                 fontWeight = FontWeight.SemiBold,
                 color = Color.White,
