@@ -338,13 +338,20 @@ private fun ParticipantCard(
                 name = participant.name,
                 colorIndex = participant.avatarColorIndex,
             )
-            Text(
-                text = participant.name,
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f)
-            )
 
             if (participantItem.canDelete) {
+                Column {
+                    Text(
+                        text = participant.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(
+                        text = "Can't be removed \u2022 used by expense or settlement",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 IconButton(onClick = { onDeleteClick(participant.id) }) {
                     Icon(
                         imageVector = Icons.Rounded.DeleteOutline,
@@ -354,6 +361,11 @@ private fun ParticipantCard(
                     )
                 }
             } else {
+                Text(
+                    text = participant.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f)
+                )
                 IconButton(onClick = { onDeleteClick(participant.id) }) {
                     Icon(
                         imageVector = Icons.Rounded.Lock,
